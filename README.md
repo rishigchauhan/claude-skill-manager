@@ -141,12 +141,14 @@ build/                    Publish script and macOS app bundle files
 
 ### Make a release
 
-Push a version tag and GitHub Actions builds every download and creates the release:
+Either push a version tag:
 
 ```bash
 git tag v0.2.0
 git push origin v0.2.0
 ```
+
+or on GitHub go to **Releases > Draft a new release**, type a new tag such as `v0.2.0`, and click **Publish release**. Either way, GitHub Actions builds every download and attaches them to the release in a few minutes.
 
 ## Roadmap
 

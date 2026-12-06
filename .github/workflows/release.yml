@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v0.2.0 to build downloads for every platform and publish a GitHub release.
+# Push a tag like v0.2.0 (or publish a release with a new tag on github.com) to build
+# downloads for every platform and attach them to the GitHub release.
 on:
   push:
     tags: ["v*"]
@@ -20,10 +21,13 @@ jobs:
         run: dotnet test ClaudeSkillManager.slnx -c Release
       - name: Build downloads
         run: build/publish.sh "${GITHUB_REF_NAME#v}"
-      - name: Create GitHub release
+      - name: Create the GitHub release (or add files to one made on github.com)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" artifacts/* \
-            --title "Claude Skill Manager $GITHUB_REF_NAME" \
-            --generate-notes
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" \
+              --title "Claude Skill Manager $GITHUB_REF_NAME" \
+              --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" artifacts/* --clobber
