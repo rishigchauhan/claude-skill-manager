@@ -11,7 +11,11 @@ public sealed class AppSettings
 
     public static AppSettings CreateDefault() => new()
     {
-        Sources = [SkillSource.GitHub("anthropics/skills/skills")],
+        Sources =
+        [
+            SkillSource.GitHub("anthropics/skills/skills"),
+            SkillSource.GitHub("rishigchauhan/claude-skill-manager/skills"),
+        ],
     };
 }
 

@@ -62,7 +62,7 @@ Grab the file for your computer from the **[latest release](https://github.com/r
 
 ## How to use it
 
-1. **Open the app.** It starts with the official [anthropics/skills](https://github.com/anthropics/skills) repo as a source.
+1. **Open the app.** It starts with two sources: the official [anthropics/skills](https://github.com/anthropics/skills) repo and the [skills in this repo](skills).
 2. **Add your own sources** under *Sources and settings*: click **Add folder...** to pick a skills folder on your PC, or paste a GitHub repo such as `owner/repo` or `https://github.com/owner/repo/tree/main/skills`.
 3. **Browse** shows every skill it found. Search, read the `SKILL.md`, then click **Install**.
 4. **Installed** shows what you have. Click **Refresh and check updates** now and then, and **Update all** when updates show up.

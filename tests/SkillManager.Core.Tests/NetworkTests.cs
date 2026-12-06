@@ -21,7 +21,7 @@ public class NetworkTests
         var lib = new SkillLibrary(t.Sub("appdata"));
         lib.Settings.InstallDirectory = t.Sub("installed");
 
-        var source = lib.Settings.Sources.Single(); // default: anthropics/skills/skills
+        var source = lib.Settings.Sources.First(); // default: anthropics/skills/skills
         var scan = await lib.ScanSourceAsync(source, refresh: true);
         Assert.Null(scan.Error);
         Assert.True(scan.Skills.Count >= 5, $"Expected several skills, found {scan.Skills.Count}");
