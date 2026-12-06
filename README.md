@@ -90,6 +90,14 @@ my-skills/
 
 Then either share the folder (a USB stick, OneDrive, Google Drive and so on) and have friends add it with **Add folder...**, or push it to a GitHub repo and have them add `your-name/my-skills`. When you improve a skill, their app shows **Update available**.
 
+## Skills in this repo
+
+This repo also ships ready-made skills in the [`skills/`](skills) folder. To get them, add `rishigchauhan/claude-skill-manager/skills` as a source under *Sources and settings*.
+
+| Skill | What it does |
+|---|---|
+| [faceless-ai-explainer-video](skills/faceless-ai-explainer-video/SKILL.md) | Daily faceless Reels/Shorts that explain one new AI topic in simple Hindi/Hinglish with desi village analogies, using free tools only. Say "aaj ka video" to start. |
+
 ## Where skills go
 
 | | Location | Notes |
