@@ -1,0 +1,269 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SkillManager.App.ViewModels"
+        x:Class="SkillManager.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/app.ico"
+        Width="1180" Height="760" MinWidth="860" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Title="{Binding AppTitle}">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.badge TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+        </Style>
+        <Style Selector="TextBox.preview">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="AcceptsReturn" Value="True" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Padding="20,14" BorderThickness="0,0,0,1"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="h1" Text="Claude Skill Manager" />
+                    <TextBlock Classes="muted" TextTrimming="CharacterEllipsis">
+                        <Run Text="Installing into:" />
+                        <Run Text="{Binding InstallDirectory}" FontWeight="SemiBold" />
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="Refresh and check updates" Command="{Binding RefreshAllCommand}" IsEnabled="{Binding IsIdle}" Classes="accent" />
+                    <Button Content="Open skills folder" Command="{Binding OpenInstallFolderCommand}" />
+                    <Button Content="Claude app skills page" Command="{Binding OpenClaudeSkillsPageCommand}"
+                            ToolTip.Tip="Upload exported ZIPs here so skills work in the Claude app too" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Padding="20,8" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="About / GitHub" Command="{Binding OpenProjectPageCommand}" Padding="8,2" />
+            </Grid>
+        </Border>
+
+        <TabControl Margin="12,4,12,0">
+
+            <!-- ============ INSTALLED ============ -->
+            <TabItem Header="Installed">
+                <Grid ColumnDefinitions="380,*" Margin="0,8,0,8">
+                    <DockPanel Margin="0,0,12,0">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                            <Button Content="Update all" Command="{Binding UpdateAllCommand}" IsEnabled="{Binding IsIdle}" />
+                            <Button Content="Export list (CSV)" Command="{Binding ExportCsvCommand}"
+                                    ToolTip.Tip="Save the list as a spreadsheet with a Done column" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding InstalledSummary}" Classes="muted" Margin="2,0,0,6" />
+                        <TextBlock DockPanel.Dock="Top" IsVisible="{Binding !Installed.Count}" TextWrapping="Wrap" Margin="4,12" Classes="muted"
+                                   Text="No skills installed yet. Open the Browse tab to install some." />
+                        <ListBox ItemsSource="{Binding Installed}" SelectedItem="{Binding SelectedInstalled}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:InstalledItemViewModel">
+                                    <StackPanel Spacing="3" Margin="2,4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <Border Grid.Column="1" Classes="badge" Background="{Binding StatusBrush}">
+                                                <TextBlock Text="{Binding StatusLabel}" />
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="{Binding ShortDescription}" TextWrapping="Wrap" MaxLines="2" Classes="muted" FontSize="12" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <Border Grid.Column="1" Classes="card" IsVisible="{Binding SelectedInstalled, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <DockPanel DataContext="{Binding SelectedInstalled}" x:DataType="vm:InstalledItemViewModel">
+                            <StackPanel DockPanel.Dock="Top" Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Classes="h2" Text="{Binding Name}" />
+                                    <Border Classes="badge" Background="{Binding StatusBrush}">
+                                        <TextBlock Text="{Binding StatusLabel}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap">
+                                    <Run Text="Source:" /> <Run Text="{Binding SourceName}" />
+                                    <LineBreak />
+                                    <Run Text="License:" /> <Run Text="{Binding License}" />
+                                    <LineBreak />
+                                    <Run Text="Folder:" /> <Run Text="{Binding FolderPath}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" Foreground="DarkOrange" TextWrapping="Wrap" FontSize="12" />
+                                <WrapPanel Margin="0,4,0,8">
+                                    <Button Content="{Binding UpdateButtonText}" IsVisible="{Binding CanUpdate}" Classes="accent" Margin="0,0,8,6"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).UpdateSelectedCommand}" />
+                                    <Button Content="Export ZIP for Claude app" Margin="0,0,8,6"
+                                            ToolTip.Tip="Makes a ZIP you can upload in Claude: Customize > Skills > Upload a skill"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ExportSelectedZipCommand}" />
+                                    <Button Content="Open folder" Margin="0,0,8,6"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenSelectedFolderCommand}" />
+                                    <Button Content="Remove" Margin="0,0,8,6"
+                                            ToolTip.Tip="Moves the skill to a backup folder, so you can get it back"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveSelectedCommand}" />
+                                </WrapPanel>
+                                <TextBlock Text="SKILL.md" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <TextBox Classes="preview" Text="{Binding Preview, Mode=OneWay}" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ BROWSE ============ -->
+            <TabItem Header="Browse">
+                <Grid ColumnDefinitions="380,*" Margin="0,8,0,8">
+                    <DockPanel Margin="0,0,12,0">
+                        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,150" Margin="0,0,0,8">
+                            <TextBox Text="{Binding SearchText}" PlaceholderText="Search skills..." Margin="0,0,6,0" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding SourceFilterOptions}" SelectedItem="{Binding SourceFilter}" HorizontalAlignment="Stretch" />
+                        </Grid>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding AvailableSummary}" Classes="muted" Margin="2,0,0,6" />
+                        <TextBlock DockPanel.Dock="Top" IsVisible="{Binding !Available.Count}" TextWrapping="Wrap" Margin="4,12" Classes="muted"
+                                   Text="Nothing here yet. Click 'Refresh and check updates', or add a folder or GitHub repo in the Sources tab." />
+                        <ListBox ItemsSource="{Binding Available}" SelectedItem="{Binding SelectedAvailable}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AvailableItemViewModel">
+                                    <StackPanel Spacing="3" Margin="2,4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <Border Grid.Column="1" Classes="badge" Background="SeaGreen" IsVisible="{Binding IsInstalled}">
+                                                <TextBlock Text="Installed" />
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="{Binding ShortDescription}" TextWrapping="Wrap" MaxLines="2" Classes="muted" FontSize="12" />
+                                        <TextBlock Text="{Binding Location}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <Border Grid.Column="1" Classes="card" IsVisible="{Binding SelectedAvailable, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <DockPanel DataContext="{Binding SelectedAvailable}" x:DataType="vm:AvailableItemViewModel">
+                            <StackPanel DockPanel.Dock="Top" Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Classes="h2" Text="{Binding Name}" />
+                                    <Border Classes="badge" Background="SeaGreen" IsVisible="{Binding IsInstalled}">
+                                        <TextBlock Text="Installed" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap">
+                                    <Run Text="From:" /> <Run Text="{Binding Location}" />
+                                    <LineBreak />
+                                    <Run Text="License:" /> <Run Text="{Binding License}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" Foreground="DarkOrange" TextWrapping="Wrap" FontSize="12" />
+                                <WrapPanel Margin="0,4,0,8">
+                                    <Button Content="{Binding InstallButtonText}" Classes="accent" Margin="0,0,8,6"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).InstallSelectedCommand}" />
+                                    <Button Content="Export ZIP for Claude app" Margin="0,0,8,6"
+                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ExportAvailableZipCommand}" />
+                                </WrapPanel>
+                                <TextBlock Text="Only install skills you trust. A skill can tell Claude to run scripts on your computer."
+                                           FontSize="12" Classes="muted" TextWrapping="Wrap" />
+                                <TextBlock Text="SKILL.md" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <TextBox Classes="preview" Text="{Binding Preview, Mode=OneWay}" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ SOURCES ============ -->
+            <TabItem Header="Sources and settings">
+                <ScrollViewer>
+                    <StackPanel Spacing="16" Margin="0,8,0,16" MaxWidth="900" HorizontalAlignment="Left">
+                        <Border Classes="card">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="h2" Text="Skill sources" />
+                                <TextBlock Classes="muted" TextWrapping="Wrap"
+                                           Text="Where the Browse tab finds skills. Add a folder on your PC (for example a shared skills library) or any GitHub repo that has SKILL.md folders." />
+                                <ListBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" MinHeight="120" MaxHeight="320">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SourceItemViewModel">
+                                            <Grid ColumnDefinitions="70,*" Margin="2,4">
+                                                <TextBlock Text="{Binding KindLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="12" Classes="muted" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Add folder..." Command="{Binding AddLocalSourceCommand}" IsEnabled="{Binding IsIdle}" />
+                                    <Button Content="Remove selected source" Command="{Binding RemoveSourceCommand}" IsEnabled="{Binding IsIdle}" />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox Text="{Binding NewGitHubRepo}" PlaceholderText="GitHub repo, e.g. anthropics/skills or https://github.com/owner/repo/tree/main/skills" Margin="0,0,8,0" />
+                                    <Button Grid.Column="1" Content="Add GitHub repo" Command="{Binding AddGitHubSourceCommand}" IsEnabled="{Binding IsIdle}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="card">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="h2" Text="Install folder" />
+                                <TextBlock Classes="muted" TextWrapping="Wrap"
+                                           Text="By default skills go into your personal Claude Code folder (~/.claude/skills), so they work in every project. Pick a project's .claude/skills folder instead to install for one project only." />
+                                <TextBlock Text="{Binding InstallDirectory}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Change..." Command="{Binding ChangeInstallFolderCommand}" IsEnabled="{Binding IsIdle}" />
+                                    <Button Content="Use default (~/.claude/skills)" Command="{Binding ResetInstallFolderCommand}" IsEnabled="{Binding IsIdle}" />
+                                    <Button Content="Open removed-skill backups" Command="{Binding OpenBackupFolderCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="h2" Text="Using skills in the Claude app" />
+                                <TextBlock TextWrapping="Wrap"
+                                           Text="The Claude app (web and desktop) doesn't read a folder on your PC. To use a skill there, select it and click 'Export ZIP for Claude app', then upload the ZIP in Claude under Customize > Skills > + > Upload a skill." />
+                                <Button Content="Open Claude app skills page" Command="{Binding OpenClaudeSkillsPageCommand}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
